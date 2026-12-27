@@ -516,7 +516,7 @@ tailwind.config = {
                 <p id="info-key" class="font-mono text-xl text-signal-red">--</p>
               </div>
               <div class="bg-surface-container p-4">
-                <p class="font-headline uppercase tracking-widest text-[10px] text-on-surface-variant/50 mb-1">Confidence Score</p>
+                <p class="font-headline uppercase tracking-widest text-[10px] text-on-surface-variant/50 mb-1">Key Match</p>
                 <p id="info-confidence" class="font-mono text-xl text-terminal-text">--</p>
               </div>
               <div class="bg-surface-container p-4">
@@ -954,7 +954,7 @@ tailwind.config = {
       const infoRow = document.getElementById('info-row');
       infoRow.classList.remove('hidden');
       document.getElementById('info-bpm').textContent = results.info.bpm ? Math.round(results.info.bpm) : '--';
-      document.getElementById('info-key').textContent = results.info.key || '--';
+      document.getElementById('info-key').textContent = results.info.key ? `${results.info.key} ${results.info.mode || ''}` : '--';
       document.getElementById('info-confidence').textContent = results.info.confidence ? (results.info.confidence * 100).toFixed(1) + '%' : '--';
     }
 

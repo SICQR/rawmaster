@@ -106,7 +106,7 @@ $SUDO tee "$BIN_DIR"/rawmaster-ui > /dev/null << LAUNCHEREOF
 #!/bin/bash
 $SKIP_LINE
 source "$SCRIPT_DIR/.venv/bin/activate"
-exec python3 "$SCRIPT_DIR/app.py" "\$@"
+exec python3 "$SCRIPT_DIR/desktop/app_desktop.py"
 LAUNCHEREOF
 $SUDO chmod +x "$BIN_DIR"/rawmaster-ui
 

@@ -769,9 +769,10 @@ def detect_info(audio_path: Path, output_dir: Path) -> dict:
             corr = np.corrcoef(np.roll(profile, idx), chroma_mean)[0, 1]
             if corr > best[0]:
                 best = (corr, name, mode_name)
-    _, key, mode = best
+    confidence, key, mode = best
 
-    info = {"bpm": round(bpm, 2), "key": key, "mode": mode}
+    info = {"bpm": round(bpm, 2), "key": key, "mode": mode,
+            "confidence": round(max(0.0, float(confidence)), 3)}
     info_txt = output_dir / "info.txt"
     info_txt.write_text(
         f"BPM:  {info['bpm']}\n"

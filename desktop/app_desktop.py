@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import time
+import webbrowser
 import zipfile
 from pathlib import Path
 
@@ -344,4 +345,5 @@ def library_data():
 if __name__ == "__main__":
     print("\n  RAWMASTER Desktop")
     print("  http://localhost:7860\n")
+    threading.Timer(1.5, webbrowser.open, ["http://localhost:7860"]).start()
     app.run(host="127.0.0.1", port=7860, debug=False)
