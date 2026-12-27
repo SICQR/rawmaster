@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RAWMASTER — Smash Daddys Audio Tools
+RAWMASTER — Smash Daddy Audio Tools
 Strip it back. Own the stems.
 """
 
@@ -118,7 +118,7 @@ BANNER = r"""
 ██╔══██╗██╔══██║██║███╗██║██║╚██╔╝██║██╔══██║╚════██║   ██║   ██╔══╝  ██╔══██╗
 ██║  ██║██║  ██║╚███╔███╔╝██║ ╚═╝ ██║██║  ██║███████║   ██║   ███████╗██║  ██║
 ╚═╝  ╚═╝╚═╝  ╚═╝ ╚══╝╚══╝ ╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝
-           Smash Daddys Audio Tools  |  Strip it back. Own the stems.
+           Smash Daddy Audio Tools  |  Strip it back. Own the stems.
 """
 
 SUPPORTED_FORMATS = {".mp3", ".wav", ".flac", ".aiff", ".aif", ".ogg", ".m4a"}
@@ -163,12 +163,12 @@ STEM_DSP = {
     "high_fx": {},
 }
 
-# Gumroad product IDs — update these after creating products on Gumroad
-# Find each ID in: Gumroad Dashboard → Product → Settings → Integrations
+# Gumroad product IDs. The licence API needs the long ID, not the short code in the
+# product link (iolsms, kmgake, uvznyb): with the short code it rejects every key.
 GUMROAD_PRODUCT_IDS = [
-    "iolsms",     # CLI (£19)
-    "kmgake",     # Desktop (£29)
-    "uvznyb",     # Toolkit Bundle (£39)
+    "WjuuEZw-MYfJFQA3hXZV0Q==",  # CLI
+    "rynCMgxtLfHo3A7i0jijog==",  # Desktop
+    "QUy4kEgCNpMKH7E2tp886w==",  # Toolkit Bundle
 ]
 
 
@@ -755,14 +755,17 @@ def detect_info(audio_path: Path, output_dir: Path) -> dict:
     chroma = librosa.feature.chroma_cqt(y=y, sr=sr)
     chroma_mean = chroma.mean(axis=1)
     keys = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-    key = keys[int(chroma_mean.argmax())]
 
     major_profile = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
     minor_profile = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
-    idx = keys.index(key)
-    maj_corr = np.corrcoef(np.roll(major_profile, -idx), chroma_mean)[0, 1]
-    min_corr = np.corrcoef(np.roll(minor_profile, -idx), chroma_mean)[0, 1]
-    mode = "major" if maj_corr > min_corr else "minor"
+    # Compare with every major and minor key; the loudest note is often not the tonic
+    best = (-2.0, "C", "major")
+    for idx, name in enumerate(keys):
+        for mode_name, profile in (("major", major_profile), ("minor", minor_profile)):
+            corr = np.corrcoef(np.roll(profile, idx), chroma_mean)[0, 1]
+            if corr > best[0]:
+                best = (corr, name, mode_name)
+    _, key, mode = best
 
     info = {"bpm": round(bpm, 2), "key": key, "mode": mode}
     info_txt = output_dir / "info.txt"
@@ -920,9 +923,13 @@ FORMAT_MAP = {
 
 def convert_output_format(output_dir: Path, fmt: str = "wav24",
                           bpm_filename: bool = False, info: dict = None):
-    """Convert all output WAVs to the specified format."""
+    """Convert all output WAVs to the specified format.
+
+    Returns {old path: new path} for every file that was converted.
+    """
+    converted = {}
     if fmt == "wav24" and not bpm_filename:
-        return  # default format, nothing to do
+        return converted  # default format, nothing to do
 
     subtype, ext = FORMAT_MAP.get(fmt, ("PCM_24", ".wav"))
     print(f"  📦 Converting outputs to {fmt.upper()}…")
@@ -959,6 +966,7 @@ def convert_output_format(output_dir: Path, fmt: str = "wav24",
                 temp_wav.unlink()
                 if wav_path.exists() and mp3_path.exists():
                     wav_path.unlink()  # remove original WAV
+                converted[wav_path] = mp3_path
                 print(f"  ✅ {new_name}")
             except Exception as e:
                 print(f"  ⚠️  MP3 conversion failed for {wav_path.name}: {e}")
@@ -967,9 +975,11 @@ def convert_output_format(output_dir: Path, fmt: str = "wav24",
             sf.write(str(new_path), audio, sr, subtype=subtype)
             if new_path != wav_path and new_path.exists():
                 wav_path.unlink()
+            converted[wav_path] = new_path
             print(f"  ✅ {new_name}")
 
     print(f"  ✅ Export complete ({fmt.upper()})")
+    return converted
 
 
 # ─────────────────────────────────────────────
@@ -1054,7 +1064,7 @@ def main():
 
     parser = argparse.ArgumentParser(
         prog="rawmaster",
-        description="Smash Daddys Audio Tools — stem separation, remaster, MIDI, BPM/key",
+        description="Smash Daddy Audio Tools — stem separation, remaster, MIDI, BPM/key",
     )
     parser.add_argument("input", nargs="?", help="Audio file or folder path")
     parser.add_argument("--stems", nargs="?", const=4,
@@ -1099,12 +1109,14 @@ def main():
     six_stem = False
     do_stems = args.stems is not None
     if args.stems is not None:
-        if str(args.stems).lower() == "max":
+        if str(args.stems).lower() in ("max", "12"):
             max_stems = True
             six_stem = True  # max mode uses 6-stem as base
         else:
             try:
                 n = int(args.stems)
+                if n not in (4, 6):
+                    raise ValueError
                 six_stem = (n == 6)
             except ValueError:
                 print(f"  ❌ Invalid stem count: {args.stems}. Use 4, 6, or max.")
@@ -1137,7 +1149,7 @@ def main():
         for f in audio_files:
             process_file(f, do_stems, do_midi, do_midi_all, do_info, six_stem, reference_path, quality, max_stems, do_chords, speed, pitch_semitones, output_format, bpm_filename)
     else:
-        process_file(input_path, do_stems, do_midi, do_midi_all, do_info, six_stem, reference_path, quality, max_stems, do_chords, speed, pitch_semitones)
+        process_file(input_path, do_stems, do_midi, do_midi_all, do_info, six_stem, reference_path, quality, max_stems, do_chords, speed, pitch_semitones, output_format, bpm_filename)
 
 
 if __name__ == "__main__":

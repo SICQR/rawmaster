@@ -34,7 +34,7 @@ RAWMASTER is a command-line tool that turns any audio file into clean stems, a r
 → 100% local — no uploads, no cloud, no ongoing costs
 
 **Works on:** macOS (M1/M2/M3/M4 + Intel) + Windows
-**Requires:** Python 3.10+ (install script handles the rest)
+**Requires:** Python 3.10 to 3.12 (install script handles the rest)
 
 **Commands:**
 ```
@@ -93,7 +93,7 @@ Open the app in your browser, drop your track, click the button. You get back a 
 → Visual progress indicator as each stage completes
 
 **Works on:** macOS + Windows + Linux
-**Requires:** Python 3.10+ (install script handles the rest)
+**Requires:** Python 3.10 to 3.12 (install script handles the rest)
 
 **License:** One-time payment. One machine. No expiry.
 
@@ -103,11 +103,11 @@ Open the app in your browser, drop your track, click the button. You get back a 
 
 ---
 
-## PRODUCT 3 — SMASH DADDYS TOOLKIT (BUNDLE)
+## PRODUCT 3 — SMASH DADDY TOOLKIT (BUNDLE)
 
 | Field | Value |
 |-------|-------|
-| **Name** | Smash Daddys Toolkit — GRANULE + RAWMASTER |
+| **Name** | Smash Daddy Toolkit — GRANULE + RAWMASTER |
 | **Price** | £39.00 GBP |
 | **URL slug** | `rawmaster-bundle` |
 | **Final URL** | https://scanme2.gumroad.com/l/rawmaster-bundle |
@@ -115,13 +115,13 @@ Open the app in your browser, drop your track, click the button. You get back a 
 | **Call to action** | Get the Toolkit |
 
 **Summary line:**
-> Both Smash Daddys tools. One price.
+> Both Smash Daddy tools. One price.
 
 **Description (paste into body):**
 
 ---
 
-The Smash Daddys Toolkit contains both audio tools:
+The Smash Daddy Toolkit contains both audio tools:
 
 **GRANULE** — Granular reverb browser plugin (£15 value)
 Experimental granular reverb effect. Runs in any browser. No installation.

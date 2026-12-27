@@ -2,27 +2,56 @@
 set -e
 
 echo ""
-echo "RAWMASTER -- Smash Daddys Audio Tools"
+echo "RAWMASTER -- Smash Daddy Audio Tools"
 echo "Strip it back. Own the stems."
 echo ""
 echo "Installing RAWMASTER..."
 echo ""
 
-if ! command -v python3 &>/dev/null; then
-    echo "ERROR: Python 3 is required. Install from https://python.org"
+# ── Find a Python that the audio libraries support ────────────────────────────
+MIN=10; MAX=12
+
+supported() {
+    "$1" -c "import sys; v=sys.version_info; sys.exit(not (v[0]==3 and $MIN<=v[1]<=$MAX))" 2>/dev/null
+}
+
+PYTHON=""
+for c in "${RAWMASTER_PYTHON:-}" python3.11 python3.12 python3.10 python3; do
+    if [ -n "$c" ] && command -v "$c" &>/dev/null && supported "$c"; then
+        PYTHON="$c"
+        break
+    fi
+done
+
+if [ -z "$PYTHON" ]; then
+    echo "ERROR: RAWMASTER needs Python 3.$MIN to 3.$MAX on this computer."
+    if command -v python3 &>/dev/null; then
+        echo "       Found only: $(python3 --version 2>&1)"
+    fi
+    echo "       Install Python 3.11 from https://www.python.org/downloads/ and run this again."
     exit 1
 fi
-
-PY_VER=$(python3 -c "import sys; print(str(sys.version_info.major)+'.'+str(sys.version_info.minor))")
-echo "  Python $PY_VER detected"
+echo "  Using $("$PYTHON" --version 2>&1)"
 echo ""
+
+# Some libraries have no ready-made build for every computer and are compiled here
+if [ "$(uname -s)" = "Darwin" ]; then
+    if ! xcode-select -p &>/dev/null; then
+        echo "ERROR: Apple's command line tools are needed. Run this, then run install.sh again:"
+        echo "         xcode-select --install"
+        exit 1
+    fi
+elif ! command -v cc &>/dev/null; then
+    echo "ERROR: a C compiler is needed. On Ubuntu or Debian: sudo apt install build-essential"
+    exit 1
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ── Create venv ────────────────────────────────────────────────────────────────
-if [ ! -d "$SCRIPT_DIR/.venv" ]; then
+if ! supported "$SCRIPT_DIR/.venv/bin/python3"; then
     echo "  Creating virtual environment..."
-    python3 -m venv "$SCRIPT_DIR/.venv"
+    "$PYTHON" -m venv --clear "$SCRIPT_DIR/.venv"
 fi
 
 PIP="$SCRIPT_DIR/.venv/bin/pip"
@@ -30,11 +59,11 @@ PIP="$SCRIPT_DIR/.venv/bin/pip"
 echo "  Upgrading pip..."
 "$PIP" install --upgrade pip --quiet
 
-echo "  Installing core dependencies..."
+echo "  Installing core dependencies (this can take 10 minutes or more)..."
 "$PIP" install -r "$SCRIPT_DIR/requirements.txt" --quiet
 
-# ── basic-pitch: must be installed with --no-deps on Python 3.14 / Apple Silicon
-echo "  Installing basic-pitch (no-deps workaround for Python 3.14)..."
+# ── basic-pitch: installed without its dependencies, which would pull in TensorFlow
+echo "  Installing basic-pitch (MIDI)..."
 "$PIP" install basic-pitch --no-deps --quiet
 "$PIP" install mir-eval pretty-midi resampy onnxruntime --quiet
 
@@ -47,8 +76,14 @@ if [ -d "$SCRIPT_DIR/.git" ]; then
     echo "  Git repo detected — enabling developer mode (license bypass)."
 fi
 
-# ── Write /usr/local/bin/rawmaster ────────────────────────────────────────────
-echo "  Writing launcher to /usr/local/bin/rawmaster..."
+# ── Where the launchers go ────────────────────────────────────────────────────
+BIN_DIR="${RAWMASTER_BIN_DIR:-/usr/local/bin}"
+SUDO="sudo"
+if [ -d "$BIN_DIR" ] && [ -w "$BIN_DIR" ]; then SUDO=""; fi
+$SUDO mkdir -p "$BIN_DIR"
+
+# ── Write the rawmaster launcher ────────────────────────────────────────────
+echo "  Writing launcher to $BIN_DIR/rawmaster..."
 
 if [ "$DEV_MODE" -eq 1 ]; then
     SKIP_LINE='export RAWMASTER_SKIP_LICENSE=1'
@@ -56,29 +91,29 @@ else
     SKIP_LINE='export RAWMASTER_SKIP_LICENSE="${RAWMASTER_SKIP_LICENSE}"'
 fi
 
-sudo tee /usr/local/bin/rawmaster > /dev/null << LAUNCHEREOF
+$SUDO tee "$BIN_DIR"/rawmaster > /dev/null << LAUNCHEREOF
 #!/bin/bash
 $SKIP_LINE
 source "$SCRIPT_DIR/.venv/bin/activate"
 exec python3 "$SCRIPT_DIR/rawmaster.py" "\$@"
 LAUNCHEREOF
-sudo chmod +x /usr/local/bin/rawmaster
+$SUDO chmod +x "$BIN_DIR"/rawmaster
 
-# ── Write /usr/local/bin/rawmaster-ui ─────────────────────────────────────────
-echo "  Writing launcher to /usr/local/bin/rawmaster-ui..."
+# ── Write the rawmaster-ui launcher ─────────────────────────────────────────
+echo "  Writing launcher to $BIN_DIR/rawmaster-ui..."
 
-sudo tee /usr/local/bin/rawmaster-ui > /dev/null << LAUNCHEREOF
+$SUDO tee "$BIN_DIR"/rawmaster-ui > /dev/null << LAUNCHEREOF
 #!/bin/bash
 $SKIP_LINE
 source "$SCRIPT_DIR/.venv/bin/activate"
 exec python3 "$SCRIPT_DIR/app.py" "\$@"
 LAUNCHEREOF
-sudo chmod +x /usr/local/bin/rawmaster-ui
+$SUDO chmod +x "$BIN_DIR"/rawmaster-ui
 
 # ── Smoke test ─────────────────────────────────────────────────────────────────
 echo ""
 echo "  Testing installation..."
-/usr/local/bin/rawmaster --help
+"$BIN_DIR"/rawmaster --help
 
 echo ""
 echo "Done! RAWMASTER installed."

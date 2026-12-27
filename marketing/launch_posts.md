@@ -148,7 +148,7 @@ Links:
 - GitHub: https://github.com/SICQR/rawmaster
 
 Maker first comment:
-Hey PH! I'm Phil - I make music tools under Smash Daddys Audio Tools.
+Hey PH! I'm Phil - I make music tools under Smash Daddy Audio Tools.
 
 The problem: AI music generators spit out a mixed-down file. As a producer, that's useless.
 

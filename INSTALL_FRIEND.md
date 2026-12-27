@@ -12,13 +12,13 @@ Stem separation, reference mastering, MIDI extraction, BPM/key detection — all
 
 **Mac:**
 1. Go to https://www.python.org/downloads/
-2. Download Python 3.11 or 3.12 (NOT 3.14 — some AI dependencies don't support it yet)
+2. Download Python 3.11 or 3.12 (NOT 3.13 or newer — some of the audio libraries don't support it yet)
 3. Run the `.pkg` installer
 4. **SSL certificates (usually automatic):** RAWMASTER now points Python at a bundled certificate file, so the AI model download should work out of the box. If you ever hit a download/SSL error, open Finder → Applications → Python 3.x → double-click **"Install Certificates.command"** and try again.
 
 **Windows:**
 1. Go to https://www.python.org/downloads/
-2. Download Python 3.11 or 3.12 (NOT 3.14 — some deps don't support it yet on Windows)
+2. Download Python 3.11 or 3.12 (NOT 3.14 or newer — some of the audio libraries don't support it yet)
 3. Run installer — **CHECK "Add Python to PATH"** at the bottom of the first screen
 4. Click "Install Now"
 
