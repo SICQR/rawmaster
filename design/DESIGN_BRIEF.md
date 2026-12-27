@@ -28,8 +28,8 @@ A complete description of RAWMASTER — what it does, who it's for, how it works
 
 ## 2. BRAND IDENTITY
 
-**Brand name:** RAWMASTER by Smash Daddys Audio Tools
-**Sub-brand:** Smash Daddys / Raw Convict Records
+**Brand name:** RAWMASTER by Smash Daddy Audio Tools
+**Sub-brand:** Smash Daddy / Raw Convict Records
 
 **Colors:**
 - Primary background: `#080808` (near black)
@@ -205,7 +205,7 @@ Single-page marketing site. Sections in order:
 - Mobile: hamburger menu that opens vertical overlay
 
 ### Hero
-- Label: "SMASH DADDYS AUDIO TOOLS" (red, small caps)
+- Label: "SMASH DADDY AUDIO TOOLS" (red, small caps)
 - Title: "RAW\nMASTER" (huge, bold, monospace)
 - Subtitle: "Strip it back. Own the stems."
 - Value prop: "The stem upgrade Suno charges $22/month for — yours forever."
@@ -278,7 +278,7 @@ Stem separation, remaster, reference mastering, MIDI, chords, speed/pitch, batch
 - Logo + site nav (Features, Pipeline, Pricing, FAQ)
 - External links (GitHub, Demo, Gumroad)
 - Legal links (Terms, Privacy, Attributions)
-- Copyright: © 2026 Smash Daddys / Raw Convict Records
+- Copyright: © 2026 Smash Daddy / Raw Convict Records
 
 ---
 

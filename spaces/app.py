@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 RAWMASTER -- HuggingFace Spaces Demo
-Smash Daddys Audio Tools | Strip it back. Own the stems.
+Smash Daddy Audio Tools | Strip it back. Own the stems.
 Demo: 90-second limit, no license validation.
 Full version at scanme2.gumroad.com -- 19 GBP
 """
@@ -311,7 +311,7 @@ with gr.Blocks(theme=gr.themes.Base(), css=css, title="RAWMASTER Demo") as demo:
 
     gr.Markdown(f"""
 # RAWMASTER
-**Smash Daddys Audio Tools -- Strip it back. Own the stems.**
+**Smash Daddy Audio Tools -- Strip it back. Own the stems.**
 
 > Demo mode -- tracks cropped to {DEMO_LIMIT_SEC}s. **[Full version: scanme2.gumroad.com](https://scanme2.gumroad.com)** -- 19 GBP, no limits.
 """)

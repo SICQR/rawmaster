@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RAWMASTER — Smash Daddys Audio Tools
+RAWMASTER — Smash Daddy Audio Tools
 Strip it back. Own the stems.
 """
 
@@ -118,7 +118,7 @@ BANNER = r"""
 ██╔══██╗██╔══██║██║███╗██║██║╚██╔╝██║██╔══██║╚════██║   ██║   ██╔══╝  ██╔══██╗
 ██║  ██║██║  ██║╚███╔███╔╝██║ ╚═╝ ██║██║  ██║███████║   ██║   ███████╗██║  ██║
 ╚═╝  ╚═╝╚═╝  ╚═╝ ╚══╝╚══╝ ╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝
-           Smash Daddys Audio Tools  |  Strip it back. Own the stems.
+           Smash Daddy Audio Tools  |  Strip it back. Own the stems.
 """
 
 SUPPORTED_FORMATS = {".mp3", ".wav", ".flac", ".aiff", ".aif", ".ogg", ".m4a"}
@@ -126,11 +126,12 @@ SUPPORTED_FORMATS = {".mp3", ".wav", ".flac", ".aiff", ".aif", ".ogg", ".m4a"}
 # Stem modes
 STEM_MODES = {4, 6, 12}  # 12 = "max" mode with cascaded sub-separation
 
-# Stem separation quality presets: (shifts, overlap)
+# Stem separation quality presets: (model, shifts, overlap)
+# Each extra shift repeats the whole separation, so time grows with it; the gain is small.
 QUALITY_PRESETS = {
-    "fast": (2, 0.25),   # ~5 min per track — rough separation
-    "good": (5, 0.50),   # ~15 min — much cleaner, recommended
-    "best": (10, 0.75),  # ~30 min — studio quality, maximum clarity
+    "fast": ("htdemucs", 0, 0.25),     # one model, one pass
+    "good": ("htdemucs_ft", 0, 0.25),  # fine-tuned: about 4x the time of fast
+    "best": ("htdemucs_ft", 1, 0.25),  # plus a second model and, where available, BS-Roformer vocals
 }
 
 # Ensemble: run two models, blend for cleaner separation (best quality only)
@@ -163,12 +164,12 @@ STEM_DSP = {
     "high_fx": {},
 }
 
-# Gumroad product IDs — update these after creating products on Gumroad
-# Find each ID in: Gumroad Dashboard → Product → Settings → Integrations
+# Gumroad product IDs. The licence API needs the long ID, not the short code in the
+# product link (iolsms, kmgake, uvznyb): with the short code it rejects every key.
 GUMROAD_PRODUCT_IDS = [
-    "iolsms",     # CLI (£19)
-    "kmgake",     # Desktop (£29)
-    "uvznyb",     # Toolkit Bundle (£39)
+    "WjuuEZw-MYfJFQA3hXZV0Q==",  # CLI
+    "rynCMgxtLfHo3A7i0jijog==",  # Desktop
+    "QUy4kEgCNpMKH7E2tp886w==",  # Toolkit Bundle
 ]
 
 
@@ -235,10 +236,14 @@ def check_license():
 
 def warn_if_first_run():
     """Warn once if Demucs models haven't been downloaded yet."""
-    checkpoint_dir = Path.home() / ".cache" / "torch" / "hub" / "checkpoints"
-    model_files = list(checkpoint_dir.glob("htdemucs*")) if checkpoint_dir.exists() else []
+    cache = Path.home() / ".cache"
+    hf_home = Path(os.environ.get("HF_HOME", str(cache / "huggingface")))
+    model_files = [
+        *(cache / "torch" / "hub" / "checkpoints").glob("htdemucs*"),  # Demucs 4.0
+        *(hf_home / "hub").glob("models--*HTDemucs*"),                 # Demucs 4.1 and later
+    ]
     if not model_files:
-        print("  📥 Downloading AI models on first run (~110MB). This happens once only...")
+        print("  📥 Downloading AI models on first run (up to 800MB, depending on quality). This happens once only...")
 
 
 # ─────────────────────────────────────────────
@@ -403,7 +408,7 @@ def _run_roformer_vocals(audio_path: Path, output_dir: Path) -> dict:
 def separate_stems_ensemble(audio_path: Path, output_dir: Path,
                             quality: str = "best") -> dict:
     """Run Demucs ensemble + BS-Roformer for maximum separation quality."""
-    shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["best"])
+    _, shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["best"])
     shifts = int(os.environ.get("RAWMASTER_TEST_SHIFTS", str(shifts)))
 
     stems_out = output_dir / "stems"
@@ -578,7 +583,7 @@ def sub_separate_stems(stem_paths: dict, output_dir: Path, quality: str = "best"
         vocals_path = stem_paths["vocals"]
         print("  🎤 Splitting vocals → lead + backing…")
         try:
-            shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["best"])
+            _, shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["best"])
             shifts = int(os.environ.get("RAWMASTER_TEST_SHIFTS", str(shifts)))
             vocal_sub = _run_demucs_model(vocals_path, output_dir, "htdemucs_ft", shifts, overlap)
             # Demucs on a vocal stem: "vocals" = lead, "other" = backing/harmonies
@@ -674,9 +679,10 @@ def separate_stems(audio_path: Path, output_dir: Path, six_stem: bool = False,
         stem_paths = separate_stems_ensemble(audio_path, output_dir, quality=quality)
     else:
         # Single model (4 or 6 stem)
-        shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["good"])
+        model, shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["good"])
         shifts = int(os.environ.get("RAWMASTER_TEST_SHIFTS", str(shifts)))
-        model = "htdemucs_6s" if six_stem else "htdemucs_ft"
+        if six_stem:
+            model = "htdemucs_6s"
         print(f"  🥁 Separating stems ({model}, quality={quality}, shifts={shifts})…")
 
         paths = _run_demucs_model(audio_path, output_dir, model, shifts, overlap)
@@ -755,16 +761,20 @@ def detect_info(audio_path: Path, output_dir: Path) -> dict:
     chroma = librosa.feature.chroma_cqt(y=y, sr=sr)
     chroma_mean = chroma.mean(axis=1)
     keys = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-    key = keys[int(chroma_mean.argmax())]
 
     major_profile = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
     minor_profile = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
-    idx = keys.index(key)
-    maj_corr = np.corrcoef(np.roll(major_profile, -idx), chroma_mean)[0, 1]
-    min_corr = np.corrcoef(np.roll(minor_profile, -idx), chroma_mean)[0, 1]
-    mode = "major" if maj_corr > min_corr else "minor"
+    # Compare with every major and minor key; the loudest note is often not the tonic
+    best = (-2.0, "C", "major")
+    for idx, name in enumerate(keys):
+        for mode_name, profile in (("major", major_profile), ("minor", minor_profile)):
+            corr = np.corrcoef(np.roll(profile, idx), chroma_mean)[0, 1]
+            if corr > best[0]:
+                best = (corr, name, mode_name)
+    confidence, key, mode = best
 
-    info = {"bpm": round(bpm, 2), "key": key, "mode": mode}
+    info = {"bpm": round(bpm, 2), "key": key, "mode": mode,
+            "confidence": round(max(0.0, float(confidence)), 3)}
     info_txt = output_dir / "info.txt"
     info_txt.write_text(
         f"BPM:  {info['bpm']}\n"
@@ -920,9 +930,13 @@ FORMAT_MAP = {
 
 def convert_output_format(output_dir: Path, fmt: str = "wav24",
                           bpm_filename: bool = False, info: dict = None):
-    """Convert all output WAVs to the specified format."""
+    """Convert all output WAVs to the specified format.
+
+    Returns {old path: new path} for every file that was converted.
+    """
+    converted = {}
     if fmt == "wav24" and not bpm_filename:
-        return  # default format, nothing to do
+        return converted  # default format, nothing to do
 
     subtype, ext = FORMAT_MAP.get(fmt, ("PCM_24", ".wav"))
     print(f"  📦 Converting outputs to {fmt.upper()}…")
@@ -959,6 +973,7 @@ def convert_output_format(output_dir: Path, fmt: str = "wav24",
                 temp_wav.unlink()
                 if wav_path.exists() and mp3_path.exists():
                     wav_path.unlink()  # remove original WAV
+                converted[wav_path] = mp3_path
                 print(f"  ✅ {new_name}")
             except Exception as e:
                 print(f"  ⚠️  MP3 conversion failed for {wav_path.name}: {e}")
@@ -967,9 +982,11 @@ def convert_output_format(output_dir: Path, fmt: str = "wav24",
             sf.write(str(new_path), audio, sr, subtype=subtype)
             if new_path != wav_path and new_path.exists():
                 wav_path.unlink()
+            converted[wav_path] = new_path
             print(f"  ✅ {new_name}")
 
     print(f"  ✅ Export complete ({fmt.upper()})")
+    return converted
 
 
 # ─────────────────────────────────────────────
@@ -1054,7 +1071,7 @@ def main():
 
     parser = argparse.ArgumentParser(
         prog="rawmaster",
-        description="Smash Daddys Audio Tools — stem separation, remaster, MIDI, BPM/key",
+        description="Smash Daddy Audio Tools — stem separation, remaster, MIDI, BPM/key",
     )
     parser.add_argument("input", nargs="?", help="Audio file or folder path")
     parser.add_argument("--stems", nargs="?", const=4,
@@ -1068,8 +1085,8 @@ def main():
     parser.add_argument("--ref", "--reference", dest="reference",
                         metavar="FILE",
                         help="Reference track for mastering (match EQ + loudness + dynamics)")
-    parser.add_argument("--quality", choices=["fast", "good", "best"], default="best",
-                        help="Stem separation quality: fast (~5min), good (~15min), best (~30min, default)")
+    parser.add_argument("--quality", choices=["fast", "good", "best"], default="good",
+                        help="Stem separation quality: fast, good (default, about 4x the time), best (slowest)")
     parser.add_argument("--chords", action="store_true",
                         help="Detect chord progression and save to chords.txt")
     parser.add_argument("--speed", type=float, metavar="X",
@@ -1099,12 +1116,14 @@ def main():
     six_stem = False
     do_stems = args.stems is not None
     if args.stems is not None:
-        if str(args.stems).lower() == "max":
+        if str(args.stems).lower() in ("max", "12"):
             max_stems = True
             six_stem = True  # max mode uses 6-stem as base
         else:
             try:
                 n = int(args.stems)
+                if n not in (4, 6):
+                    raise ValueError
                 six_stem = (n == 6)
             except ValueError:
                 print(f"  ❌ Invalid stem count: {args.stems}. Use 4, 6, or max.")
@@ -1137,7 +1156,7 @@ def main():
         for f in audio_files:
             process_file(f, do_stems, do_midi, do_midi_all, do_info, six_stem, reference_path, quality, max_stems, do_chords, speed, pitch_semitones, output_format, bpm_filename)
     else:
-        process_file(input_path, do_stems, do_midi, do_midi_all, do_info, six_stem, reference_path, quality, max_stems, do_chords, speed, pitch_semitones)
+        process_file(input_path, do_stems, do_midi, do_midi_all, do_info, six_stem, reference_path, quality, max_stems, do_chords, speed, pitch_semitones, output_format, bpm_filename)
 
 
 if __name__ == "__main__":

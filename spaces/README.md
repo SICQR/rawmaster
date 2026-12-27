@@ -10,7 +10,7 @@ pinned: false
 ---
 
 # RAWMASTER Demo
-**Smash Daddys Audio Tools Ñ Strip it back. Own the stems.**
+**Smash Daddy Audio Tools Ñ Strip it back. Own the stems.**
 
 Demo version. Tracks are cropped to 90 seconds.
 

@@ -241,9 +241,9 @@ tailwind.config = {
         <div class="flex gap-0">
           <input type="radio" name="quality" value="fast" id="q-fast" class="rm-radio">
           <label for="q-fast" class="flex-1 text-center" style="border-right:none;">FAST</label>
-          <input type="radio" name="quality" value="good" id="q-good" class="rm-radio">
+          <input type="radio" name="quality" value="good" id="q-good" class="rm-radio" checked>
           <label for="q-good" class="flex-1 text-center" style="border-right:none;">GOOD</label>
-          <input type="radio" name="quality" value="best" id="q-best" class="rm-radio" checked>
+          <input type="radio" name="quality" value="best" id="q-best" class="rm-radio">
           <label for="q-best" class="flex-1 text-center">BEST</label>
         </div>
       </div>
@@ -449,17 +449,17 @@ tailwind.config = {
                 <div class="space-y-2 opacity-60">
                   <div class="flex justify-between font-mono text-[9px]">
                     <span>L_PEAK</span>
-                    <span id="peak-l">-2.4 dB</span>
+                    <span id="peak-l">--</span>
                   </div>
                   <div class="w-full bg-surface-container h-1.5">
-                    <div id="peak-l-bar" class="bg-primary h-full transition-all" style="width:85%"></div>
+                    <div id="peak-l-bar" class="bg-primary h-full transition-all" style="width:0%"></div>
                   </div>
                   <div class="flex justify-between font-mono text-[9px]">
                     <span>R_PEAK</span>
-                    <span id="peak-r">-2.6 dB</span>
+                    <span id="peak-r">--</span>
                   </div>
                   <div class="w-full bg-surface-container h-1.5">
-                    <div id="peak-r-bar" class="bg-primary h-full transition-all" style="width:82%"></div>
+                    <div id="peak-r-bar" class="bg-primary h-full transition-all" style="width:0%"></div>
                   </div>
                 </div>
               </div>
@@ -490,12 +490,10 @@ tailwind.config = {
                 </div>
               </div>
               <!-- Main Waveform Visualization -->
-              <div class="relative h-32 w-full bg-surface-container-lowest/50 mb-4 px-4 flex items-center gap-[3px]">
-                <div class="flex-1 flex items-center h-full gap-[2px]" id="waveform-vis">
-                  <div class="w-1 bg-primary/20 h-8"></div><div class="w-1 bg-primary/20 h-16"></div><div class="w-1 bg-primary/20 h-12"></div><div class="w-1 bg-primary/20 h-24"></div><div class="w-1 bg-primary h-28"></div><div class="w-1 bg-primary h-24"></div><div class="w-1 bg-primary h-32"></div><div class="w-1 bg-primary h-20"></div><div class="w-1 bg-primary h-32"></div><div class="w-1 bg-primary h-28"></div><div class="w-1 bg-primary h-24"></div><div class="w-1 bg-primary h-32"></div><div class="w-1 bg-primary h-28"></div><div class="w-1 bg-primary h-22"></div><div class="w-1 bg-primary h-28"></div><div class="w-1 bg-primary/40 h-20"></div><div class="w-1 bg-primary/40 h-16"></div><div class="w-1 bg-primary/40 h-18"></div><div class="w-1 bg-primary/40 h-10"></div><div class="w-1 bg-primary/40 h-14"></div><div class="w-1 bg-primary/40 h-16"></div><div class="w-1 bg-primary/40 h-10"></div><div class="w-1 bg-primary/40 h-8"></div><div class="w-1 bg-primary/40 h-12"></div><div class="w-1 bg-primary/40 h-6"></div><div class="w-1 bg-primary/40 h-10"></div>
-                </div>
+              <div class="relative h-32 w-full bg-surface-container-lowest/50 mb-4 flex items-center gap-[3px]">
+                <div class="flex-1 flex items-center h-full gap-[2px]" id="waveform-vis"></div>
                 <!-- Scrubber -->
-                <div class="absolute left-[40%] top-0 bottom-0 w-[2px] bg-signal-red z-10 glow-signal">
+                <div id="scrubber" style="left:0" class="absolute top-0 bottom-0 w-[2px] bg-signal-red z-10 glow-signal">
                   <div class="absolute -top-1 -left-1 w-3 h-3 bg-signal-red"></div>
                 </div>
               </div>
@@ -518,7 +516,7 @@ tailwind.config = {
                 <p id="info-key" class="font-mono text-xl text-signal-red">--</p>
               </div>
               <div class="bg-surface-container p-4">
-                <p class="font-headline uppercase tracking-widest text-[10px] text-on-surface-variant/50 mb-1">Confidence Score</p>
+                <p class="font-headline uppercase tracking-widest text-[10px] text-on-surface-variant/50 mb-1">Key Match</p>
                 <p id="info-confidence" class="font-mono text-xl text-terminal-text">--</p>
               </div>
               <div class="bg-surface-container p-4">
@@ -543,6 +541,15 @@ tailwind.config = {
                   <div class="w-full flex justify-between items-center mt-auto">
                     <span class="font-mono text-xs font-bold">Download</span>
                     <span class="material-symbols-outlined group-hover:translate-y-1 transition-transform">download_for_offline</span>
+                  </div>
+                </a>
+                <!-- Speed / Pitch Card -->
+                <a id="dl-speed" href="#" class="hidden flex flex-col items-start p-4 bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all group no-underline">
+                  <span class="font-headline font-bold text-xs uppercase mb-2 text-on-surface-variant">Speed / Pitch Version</span>
+                  <span class="font-mono text-[10px] mb-4 text-on-surface-variant/50">REMASTERED</span>
+                  <div class="w-full flex justify-between items-center mt-auto">
+                    <span class="font-mono text-xs text-terminal-text">Download</span>
+                    <span class="material-symbols-outlined text-primary group-hover:translate-y-1 transition-transform">download_for_offline</span>
                   </div>
                 </a>
                 <!-- Stems Card -->
@@ -801,6 +808,7 @@ tailwind.config = {
       // Upload
       const formData = new FormData();
       formData.append('file', uploadedFile);
+      if (refFile) formData.append('reference', refFile);
       const uploadRes = await fetch('/api/upload', { method: 'POST', body: formData });
       const uploadData = await uploadRes.json();
 
@@ -913,10 +921,11 @@ tailwind.config = {
       let icon, color;
       if (s.status === 'done') { icon = 'check_circle'; color = '#4ade80'; }
       else if (s.status === 'running') { icon = 'pending'; color = '#ff5638'; }
+      else if (s.status === 'failed') { icon = 'warning'; color = '#fbbf24'; }
       else { icon = 'radio_button_unchecked'; color = 'rgba(230,189,181,0.3)'; }
       return `<div class="flex items-center gap-2 px-3 py-1">
         <span class="material-symbols-outlined text-sm" style="color:${color};font-variation-settings:'FILL' ${s.status === 'done' ? 1 : 0}">${icon}</span>
-        <span class="font-mono text-[10px] uppercase tracking-wider" style="color:${s.status === 'running' ? '#ffb4a5' : s.status === 'done' ? '#4ade80' : '#e6bdb5'}">${s.name}</span>
+        <span class="font-mono text-[10px] uppercase tracking-wider" style="color:${s.status === 'running' ? '#ffb4a5' : s.status === 'done' ? '#4ade80' : '#e6bdb5'}">${escHtml(s.name)}</span>
       </div>`;
     }).join('');
   }
@@ -945,7 +954,7 @@ tailwind.config = {
       const infoRow = document.getElementById('info-row');
       infoRow.classList.remove('hidden');
       document.getElementById('info-bpm').textContent = results.info.bpm ? Math.round(results.info.bpm) : '--';
-      document.getElementById('info-key').textContent = results.info.key || '--';
+      document.getElementById('info-key').textContent = results.info.key ? `${results.info.key} ${results.info.mode || ''}` : '--';
       document.getElementById('info-confidence').textContent = results.info.confidence ? (results.info.confidence * 100).toFixed(1) + '%' : '--';
     }
 
@@ -968,6 +977,14 @@ tailwind.config = {
     const dlSection = document.getElementById('download-section');
     dlSection.classList.remove('hidden');
 
+    // Hide links left over from the previous track
+    ['dl-remaster', 'dl-speed', 'dl-stems', 'dl-midi'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+    if (results.speed) {
+      const dlSpeed = document.getElementById('dl-speed');
+      dlSpeed.href = `/api/download/${jobId}/speed`;
+      dlSpeed.classList.remove('hidden');
+    }
     if (results.remaster) {
       const dlRemaster = document.getElementById('dl-remaster');
       dlRemaster.href = `/api/download/${jobId}/remaster`;
@@ -984,19 +1001,31 @@ tailwind.config = {
       dlMidi.classList.remove('hidden');
     }
 
-    // Animate peak meters randomly
-    animatePeaks();
+    showPeaks(results.peaks);
+    drawWaveform(results.waveform);
   }
 
-  // ---- ANIMATE PEAK METERS ----
-  function animatePeaks() {
-    const lPeak = -(Math.random() * 4 + 1).toFixed(1);
-    const rPeak = -(Math.random() * 4 + 1).toFixed(1);
-    document.getElementById('peak-l').textContent = lPeak + ' dB';
-    document.getElementById('peak-r').textContent = rPeak + ' dB';
-    document.getElementById('peak-l-bar').style.width = Math.min(100, 100 + lPeak * 5) + '%';
-    document.getElementById('peak-r-bar').style.width = Math.min(100, 100 + rPeak * 5) + '%';
+  // ---- PEAK METERS (measured from the remastered file) ----
+  function showPeaks(peaks) {
+    ['l', 'r'].forEach((side, i) => {
+      const db = peaks ? peaks[i] : null;
+      document.getElementById(`peak-${side}`).textContent = db === null ? '--' : db.toFixed(1) + ' dB';
+      // Bar runs from -40 dB to 0 dB
+      document.getElementById(`peak-${side}-bar`).style.width =
+        db === null ? '0%' : Math.max(0, Math.min(100, 100 + db * 2.5)) + '%';
+    });
   }
+
+  // ---- WAVEFORM (outline of the remastered file) ----
+  function drawWaveform(wave) {
+    document.getElementById('waveform-vis').innerHTML = (wave || []).map(v =>
+      `<div class="flex-1 bg-primary" style="height:${Math.max(2, v * 100)}%"></div>`).join('');
+  }
+
+  document.getElementById('audio-player').addEventListener('timeupdate', (e) => {
+    const a = e.target;
+    if (a.duration) document.getElementById('scrubber').style.left = (a.currentTime / a.duration * 100) + '%';
+  });
 
   // ---- SHOW ERROR ----
   function showError(msg) {

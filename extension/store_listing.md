@@ -60,7 +60,7 @@ Full privacy policy: https://rawmaster.smashd.tools/privacy
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Smash Daddys Audio Tools | Strip it back. Own the stems.
+Smash Daddy Audio Tools | Strip it back. Own the stems.
 https://rawmaster.smashd.tools
 ```
 

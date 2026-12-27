@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-RAWMASTER Ñ Gradio UI
-Smash Daddys Audio Tools | Strip it back. Own the stems.
+RAWMASTER — Gradio UI
+Smash Daddy Audio Tools | Strip it back. Own the stems.
 Run: python3 app.py  ->  http://localhost:7860
 """
 
@@ -245,10 +245,10 @@ def process(audio_input, reference_input, do_stems, n_stems, quality_setting, do
 
         q = quality_setting if quality_setting in ("fast", "good", "best") else "best"
         use_ensemble = (q == "best" and not six_stem and not is_max)
-        shifts, overlap = QUALITY_PRESETS[q]
+        preset_model, shifts, overlap = QUALITY_PRESETS[q]
         shifts = int(os.environ.get("RAWMASTER_TEST_SHIFTS", str(shifts)))
 
-        models_to_run = ENSEMBLE_MODELS if use_ensemble else [("htdemucs_6s" if six_stem else "htdemucs_ft", 1.0)]
+        models_to_run = ENSEMBLE_MODELS if use_ensemble else [("htdemucs_6s" if six_stem else preset_model, 1.0)]
         mode_label = "ensemble" if use_ensemble else n_stems + "-stem"
 
         status.append(f"[{step}/{total_steps}] Separating stems ({mode_label}, shifts={shifts})...")
@@ -452,7 +452,7 @@ with gr.Blocks(theme=gr.themes.Base(), css=css, title="RAWMASTER") as demo:
 
     gr.Markdown("""
 # RAWMASTER
-**Smash Daddys Audio Tools Ñ Strip it back. Own the stems.**
+**Smash Daddy Audio Tools — Strip it back. Own the stems.**
 """)
 
     with gr.Row():
@@ -482,9 +482,9 @@ with gr.Blocks(theme=gr.themes.Base(), css=css, title="RAWMASTER") as demo:
             quality = gr.Radio(
                 ["fast", "good", "best"],
                 label="Stem quality",
-                value="best",
+                value="good",
                 visible=True,
-                info="fast ~5min | good ~15min | best ~30min (recommended)",
+                info="fast | good, about 4x the time (recommended) | best, slowest",
             )
             do_midi = gr.Checkbox(
                 label="Extract MIDI (bass stem)",

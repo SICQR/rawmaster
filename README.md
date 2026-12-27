@@ -1,5 +1,5 @@
 # RAWMASTER
-**Smash Daddys Audio Tools | Strip it back. Own the stems.**
+**Smash Daddy Audio Tools | Strip it back. Own the stems.**
 
 Stem separation, remaster, MIDI extraction, and BPM/key detection � all local, no cloud, no API calls.
 
@@ -14,7 +14,7 @@ Stem separation, remaster, MIDI extraction, and BPM/key detection � all local,
 
 ---
 
-> **macOS / Python 3.14 install**
+> **macOS install**
 > If you get an `externally-managed-environment` error, run:
 > ```bash
 > bash install.sh   # handles venv + basic-pitch workaround automatically
@@ -41,7 +41,7 @@ Everything runs on your machine. No subscription. No internet required after fir
 
 ## Requirements
 
-- Python 3.9+
+- Python 3.10, 3.11 or 3.12 (3.11 recommended)
 - macOS, Linux, or Windows
 - ~1GB disk for AI models (downloaded once)
 - GPU optional � CPU works fine (stems take longer)
@@ -157,7 +157,7 @@ Output folder created at the same level as the input file.
 | Noise reduction | noisereduce (spectral gating) |
 | Reference mastering | matchering (spectral + loudness + dynamics matching) |
 
-Downloaded automatically on first use (~110MB total).
+Downloaded automatically on first use (about 650MB total).
 
 ---
 
@@ -181,4 +181,4 @@ You'll receive a license key in your Gumroad receipt. Enter it on first run. Re-
 
 ---
 
-*Smash Daddys Audio Tools*
+*Smash Daddy Audio Tools*
