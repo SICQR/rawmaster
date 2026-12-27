@@ -77,7 +77,7 @@ pip install basic-pitch --no-deps
 pip install mir-eval pretty-midi resampy
 ```
 
-First run downloads AI models (~110MB). This happens once.
+First run downloads AI models (about 650MB). This happens once.
 
 ---
 

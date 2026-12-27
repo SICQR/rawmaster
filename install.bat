@@ -31,10 +31,10 @@ echo Installing Python dependencies (this may take a few minutes)...
 %PY% -m venv --clear "%~dp0.venv" || goto :failed
 set "VPY=%~dp0.venv\Scripts\python.exe"
 "%VPY%" -m pip install --upgrade pip || goto :failed
-"%VPY%" -m pip install -r "%~dp0requirements.txt" || goto :failed
+"%VPY%" -m pip install --prefer-binary -r "%~dp0requirements.txt" || goto :failed
 rem basic-pitch (MIDI) goes in without its dependencies, which would pull in TensorFlow
 "%VPY%" -m pip install basic-pitch --no-deps || goto :failed
-"%VPY%" -m pip install mir-eval pretty-midi resampy onnxruntime || goto :failed
+"%VPY%" -m pip install --prefer-binary mir-eval pretty-midi resampy onnxruntime || goto :failed
 
 echo.
 echo Dependencies installed.

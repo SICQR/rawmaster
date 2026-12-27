@@ -235,10 +235,14 @@ def check_license():
 
 def warn_if_first_run():
     """Warn once if Demucs models haven't been downloaded yet."""
-    checkpoint_dir = Path.home() / ".cache" / "torch" / "hub" / "checkpoints"
-    model_files = list(checkpoint_dir.glob("htdemucs*")) if checkpoint_dir.exists() else []
+    cache = Path.home() / ".cache"
+    hf_home = Path(os.environ.get("HF_HOME", str(cache / "huggingface")))
+    model_files = [
+        *(cache / "torch" / "hub" / "checkpoints").glob("htdemucs*"),  # Demucs 4.0
+        *(hf_home / "hub").glob("models--*HTDemucs*"),                 # Demucs 4.1 and later
+    ]
     if not model_files:
-        print("  📥 Downloading AI models on first run (~110MB). This happens once only...")
+        print("  📥 Downloading AI models on first run (about 650MB, more for best quality). This happens once only...")
 
 
 # ─────────────────────────────────────────────

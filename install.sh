@@ -60,12 +60,12 @@ echo "  Upgrading pip..."
 "$PIP" install --upgrade pip --quiet
 
 echo "  Installing core dependencies (this can take 10 minutes or more)..."
-"$PIP" install -r "$SCRIPT_DIR/requirements.txt" --quiet
+"$PIP" install --prefer-binary -r "$SCRIPT_DIR/requirements.txt" --quiet
 
 # ── basic-pitch: installed without its dependencies, which would pull in TensorFlow
 echo "  Installing basic-pitch (MIDI)..."
 "$PIP" install basic-pitch --no-deps --quiet
-"$PIP" install mir-eval pretty-midi resampy onnxruntime --quiet
+"$PIP" install --prefer-binary mir-eval pretty-midi resampy onnxruntime --quiet
 
 chmod +x "$SCRIPT_DIR/rawmaster.py"
 
@@ -127,5 +127,5 @@ echo ""
 echo "   CLI:  rawmaster track.mp3 --stems --midi"
 echo "   UI:   rawmaster-ui  (opens at http://localhost:7860)"
 echo ""
-echo "   First run downloads AI models (~110MB). One time only."
+echo "   First run downloads AI models (about 650MB). One time only."
 echo ""

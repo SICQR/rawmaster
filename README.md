@@ -157,7 +157,7 @@ Output folder created at the same level as the input file.
 | Noise reduction | noisereduce (spectral gating) |
 | Reference mastering | matchering (spectral + loudness + dynamics matching) |
 
-Downloaded automatically on first use (~110MB total).
+Downloaded automatically on first use (about 650MB total).
 
 ---
 
