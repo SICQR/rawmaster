@@ -133,7 +133,7 @@ def process():
     job = jobs[job_id]
     config = {
         "stems": data.get("stems", 4),
-        "quality": data.get("quality", "best"),
+        "quality": data.get("quality", "good"),
         "midi": data.get("midi", True),
         "chords": data.get("chords", True),
         "speed": data.get("speed"),

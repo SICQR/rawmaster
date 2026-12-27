@@ -126,11 +126,12 @@ SUPPORTED_FORMATS = {".mp3", ".wav", ".flac", ".aiff", ".aif", ".ogg", ".m4a"}
 # Stem modes
 STEM_MODES = {4, 6, 12}  # 12 = "max" mode with cascaded sub-separation
 
-# Stem separation quality presets: (shifts, overlap)
+# Stem separation quality presets: (model, shifts, overlap)
+# Each extra shift repeats the whole separation, so time grows with it; the gain is small.
 QUALITY_PRESETS = {
-    "fast": (2, 0.25),   # ~5 min per track — rough separation
-    "good": (5, 0.50),   # ~15 min — much cleaner, recommended
-    "best": (10, 0.75),  # ~30 min — studio quality, maximum clarity
+    "fast": ("htdemucs", 0, 0.25),     # one model, one pass
+    "good": ("htdemucs_ft", 0, 0.25),  # fine-tuned: about 4x the time of fast
+    "best": ("htdemucs_ft", 1, 0.25),  # plus a second model and, where available, BS-Roformer vocals
 }
 
 # Ensemble: run two models, blend for cleaner separation (best quality only)
@@ -242,7 +243,7 @@ def warn_if_first_run():
         *(hf_home / "hub").glob("models--*HTDemucs*"),                 # Demucs 4.1 and later
     ]
     if not model_files:
-        print("  📥 Downloading AI models on first run (about 650MB, more for best quality). This happens once only...")
+        print("  📥 Downloading AI models on first run (up to 800MB, depending on quality). This happens once only...")
 
 
 # ─────────────────────────────────────────────
@@ -407,7 +408,7 @@ def _run_roformer_vocals(audio_path: Path, output_dir: Path) -> dict:
 def separate_stems_ensemble(audio_path: Path, output_dir: Path,
                             quality: str = "best") -> dict:
     """Run Demucs ensemble + BS-Roformer for maximum separation quality."""
-    shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["best"])
+    _, shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["best"])
     shifts = int(os.environ.get("RAWMASTER_TEST_SHIFTS", str(shifts)))
 
     stems_out = output_dir / "stems"
@@ -582,7 +583,7 @@ def sub_separate_stems(stem_paths: dict, output_dir: Path, quality: str = "best"
         vocals_path = stem_paths["vocals"]
         print("  🎤 Splitting vocals → lead + backing…")
         try:
-            shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["best"])
+            _, shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["best"])
             shifts = int(os.environ.get("RAWMASTER_TEST_SHIFTS", str(shifts)))
             vocal_sub = _run_demucs_model(vocals_path, output_dir, "htdemucs_ft", shifts, overlap)
             # Demucs on a vocal stem: "vocals" = lead, "other" = backing/harmonies
@@ -678,9 +679,10 @@ def separate_stems(audio_path: Path, output_dir: Path, six_stem: bool = False,
         stem_paths = separate_stems_ensemble(audio_path, output_dir, quality=quality)
     else:
         # Single model (4 or 6 stem)
-        shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["good"])
+        model, shifts, overlap = QUALITY_PRESETS.get(quality, QUALITY_PRESETS["good"])
         shifts = int(os.environ.get("RAWMASTER_TEST_SHIFTS", str(shifts)))
-        model = "htdemucs_6s" if six_stem else "htdemucs_ft"
+        if six_stem:
+            model = "htdemucs_6s"
         print(f"  🥁 Separating stems ({model}, quality={quality}, shifts={shifts})…")
 
         paths = _run_demucs_model(audio_path, output_dir, model, shifts, overlap)
@@ -1083,8 +1085,8 @@ def main():
     parser.add_argument("--ref", "--reference", dest="reference",
                         metavar="FILE",
                         help="Reference track for mastering (match EQ + loudness + dynamics)")
-    parser.add_argument("--quality", choices=["fast", "good", "best"], default="best",
-                        help="Stem separation quality: fast (~5min), good (~15min), best (~30min, default)")
+    parser.add_argument("--quality", choices=["fast", "good", "best"], default="good",
+                        help="Stem separation quality: fast, good (default, about 4x the time), best (slowest)")
     parser.add_argument("--chords", action="store_true",
                         help="Detect chord progression and save to chords.txt")
     parser.add_argument("--speed", type=float, metavar="X",
